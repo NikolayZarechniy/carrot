@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .add {
+        display: flex;
+        width: 150px;
+        flex-direction: column;
+      }
+      .company {
+        width: 35%;
+      }
+      .flex {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px;
+      }
+
+      .bank-card {
+        width: 350px;
+        height: 200px;
+        background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+        border-radius: 15px;
+        color: white;
+        padding: 20px;
+        position: relative;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        font-family: "Arial", sans-serif;
+      }
+      .card-chip {
+        width: 50px;
+        height: 40px;
+        background: #f6d365;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .card-number {
+        font-size: 22px;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+      }
+      .card-holder,
+      .card-expiry {
+        font-size: 14px;
+        text-transform: uppercase;
+      }
+      .card-nameBank {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        font-weight: bold;
+        font-style: italic;
+      }
+      .card-logo {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        font-weight: bold;
+        font-style: italic;
+        display: flex;
+        justify-content: end;
+      }
+      .imgLogo{
+        height: 45px;
+      }
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      button {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #ff0000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="flex">
+      <div>
+        <form name="card">
+          <div class="add">
+            <select name="bank" style="width: 150px">
+              <option value="sber">СберБанк</option>
+              <option value="alfa">Альфа Банк</option>
+              <option value="tbank">ТБанк</option>
+              <option value="Ypay">Яндекс Банк</option>
+            </select>
+            <input type="text" name="number" maxlength="16" />
+            <input type="text" name="Name" />
+            <input type="month" name="end" />
+            <label>
+              <input type="radio" name="company" value="visa" />
+              <img src="visa.png" alt="visa" class="company"/>
+            </label>
+            <label>
+              <input type="radio" name="company" value="mastercard" />
+              <img src="mastercard.svg" alt="mastercard" class="company"/>
+            </label>
+            <label>
+              <input type="radio" name="company" value="mir" />
+              <img src="mir.png" alt="MIR" class="company"/>
+            </label>
+          </div>
+          <button type="submit">send</button>
+        </form>
+      </div>
+      <div class="bank-card">
+        <div class="card-chip"></div>
+        <div class="card-number">**** **** **** 1234</div>
+        <div class="card-holder">IVAN IVANOV</div>
+        <div class="card-expiry">05/28</div>
+        <div class="card-logo"> <img src="mir.png" alt="" class="imgLogo"></div>
+        <div class="card-nameBank"></div>
+      </div>
+    </div>
+
+    <table border="1">
+      <tr>
+        <th>Название банка</th>
+        <th>Номер</th>
+        <th>Фамилия и имя</th>
+        <th>Год окончания</th>
+        <th>Платежная система</th>
+      </tr>
+    </table>
+
+    <script>
+        // название банка постоянное изменение
+        const nameBank = document.card.bank
+        const nameBankCard = document.querySelector(".card-nameBank")
+        const colorCard = document.querySelector(".bank-card")
+        nameBank.onchange = () => {
+            if(nameBank.value == "sber"){nameBankCard.textContent = "Сбербанк"; colorCard.style.background = "green"}
+            else if (nameBank.value == "alfa"){nameBankCard.textContent = "Альфа Банк"; colorCard.style.background = "red"}
+            else if (nameBank.value == "tbank"){nameBankCard.textContent = "ТБанк"; colorCard.style.background = "rgb(188, 169, 0)"}
+            else {nameBankCard.textContent = "Яндекс Пэй"; colorCard.style.background = "pink"}
+        }
+
+        // номер карты динамическое изменение
+        const numberCard = document.card.number
+        const numberChange = document.querySelector(".card-number")
+        numberCard.addEventListener ('input', (e) => {
+            let value = e.target.value.replace(/\D/g, '')
+            numberChange.textContent = value
+        })
+
+        // имя динамическое изменение 
+        const nameCard = document.card.Name
+        const nameChange = document.querySelector(".card-holder")
+        nameCard.addEventListener ('input', () => {
+            nameChange.textContent = nameCard.value
+        })
+
+        const datetes = document.card.end
+        const dateChange = document.querySelector(".card-expiry")
+        datetes.addEventListener ('input', () => {
+          const formatted = datetes.value.replace("-", "/").slice(2)
+          const mas = Array.from(formatted)
+          dateChange.textContent =  mas[3] + mas[4] + "/" + mas[0] + mas[1]
+        })
+
+        const company = document.card.company
+        const logo = document.querySelector(".imgLogo")
+        company.forEach((elem) => {
+          elem.onchange = () => {
+            if(elem.value == "visa") logo.src = "visa.png"
+            else if (elem.value == "mastercard") logo.src = "mastercard.svg"
+            else logo.src = "mir.png"
+          }})
+
+          const send = document.card
+          send.onsubmit = (e) => {
+            e.preventDefault()
+            const table = document.querySelector("table")
+            const tr = document.createElement("tr")
+            tr.innerHTML = `<td>${nameBank.value}</td>
+            <td>${numberCard.value}</td>
+            <td>${nameCard.value}</td>
+            <td>${datetes.value}</td>
+            <td>${company.value}</td>`
+            table.append(tr)
+            document.card.reset()    
+            }
+          
+    </script>
+  </body> 
+</html>
